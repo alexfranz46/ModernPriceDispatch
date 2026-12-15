@@ -98,8 +98,80 @@ policy_breakdown(case)
 
 # bellman_visual_check_gif(case, "_BEST_legacy", 2, 3, 1)
 
-# u=case.policies[:_BEST_gc].tradeDecisions;
-# y=case.policies[:_BEST_gc].storageDecisions;
+# V=case.policies[:_BEST_now].BellmanVals;
+# u=case.policies[:_BEST_now].tradeDecisions;
+# y=case.policies[:_BEST_now].storageDecisions;
+
+# C = case.bess.chargeCapacityInterval
+# D = case.bess.dischargeCapacityInterval
+# E = case.bess.storageCapacityMWh
+
+# total = 0
+# idle = 0
+# cCap = 0
+# dCap = 0
+# eCap = 0
+# zCap = 0
+# lcCap = 0
+# ldCap = 0
+# idk = 0
+
+# idleATeCap = 0
+
+# for t in 1:case.T
+#     println("solving t=$t")
+#     for e in 0:case.bess.storageCapacityMWh
+#         # for uIdx in 1:1001
+#             for i in 1:case.PBANDS
+#                 # V[t,e+1,uIdx,i] < 0 && continue
+#                 for j in 1:case.PBANDS
+#                     total += 1
+
+#                     # no gc
+#                     Uhere = u[t,e+1,i,j]
+#                     Yhere = y[t,e+1,i,j]
+
+#                     # # with gc
+#                     # Uhere = u[t,e+1,uIdx,i,j]
+#                     # Yhere = y[t,e+1,uIdx,i,j]
+                    
+#                     if Uhere == 0
+#                         idle += 1
+#                         if Yhere == 0
+#                             idleATeCap += 1
+#                         end
+#                     elseif Uhere == -C
+#                         cCap += 1
+#                     elseif Uhere == D
+#                         dCap += 1
+#                     elseif Yhere == E
+#                         eCap += 1
+#                     elseif Yhere == 0
+#                         zCap += 1
+#                     elseif -C < Uhere < 0
+#                         lcCap += 1
+#                     elseif 0 < Uhere < D
+#                         ldCap += 1
+#                     else
+#                         print("this means something went wrong...")
+#                         idk += 1
+#                     end
+#                 end
+#             end
+#         # end
+#     end
+# end
+
+# @show(idle/total)
+# @show(cCap/total)
+# @show(dCap/total)
+# @show(eCap/total)
+# @show(zCap/total)
+# @show(lcCap/total)
+# @show(ldCap/total)
+
+
+
 
 # println("all unique: $(length(u))")
 # println("capacity C: $(count(x->x==-2,u))")
@@ -131,43 +203,6 @@ policy_breakdown(case)
 # println("all trades in stack are capacity C or D: $(count(vec -> all(x -> abs(x) == 5, vec), eachslice(u, dims=(1, 2, 3))))")
 # println("all trades in stack are capacity C or D or idle: $(count(vec -> all(x -> abs(x) == 5 || x==0, vec), eachslice(u, dims=(1, 2, 3))))")
 
-# idle = 0
-# CD = 0
-# # CDidle = 0
-# E0 = 0
-# # CDE0idle = 0
-
-# for t in 1:case.T
-#     println("solving t=$t")
-#     for e in 0:case.bess.storageCapacityMWh
-#         for uIdx in 1:1001
-#             for i in 1:case.PBANDS
-#                 Uslice = u[t,e+1,uIdx,i,:]
-#                 Yslice = y[t,e+1,uIdx,i,:]
-
-#                 if all(x ->x == 0, Uslice)
-#                     idle+=1
-#                 end
-
-#                 if all(x -> abs(x) == 2, Uslice)
-#                     CD+=1
-#                 end
-
-#                 # if all(x -> abs(x) == 2 || x == 0, Uslice)
-#                 #     CDidle+=1
-#                 # end
-
-#                 if all(((u, y),) -> abs(u) == 1 || y == 0 || y == 8 , zip(Uslice, Yslice))
-#                     E0+=1
-#                 end
-
-#                 # if all(((u, y),) -> abs(u) == 2 || u == 0 || y == 0 || y == 8 , zip(Uslice, Yslice))
-#                 #     CDE0idle+=1
-#                 # end
-#             end
-#         end
-#     end
-# end
 
 # # @show(CD)
 # # @show(CDidle)

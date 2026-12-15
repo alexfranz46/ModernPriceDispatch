@@ -153,33 +153,110 @@ function policy_breakdown(case::BESTCase)
             error("Unexpected dimensions")
         end
 
+        V = policy.BellmanVals;
         u = policy.tradeDecisions
         y = policy.storageDecisions
 
         println("POLICY = $name")
 
+        total = 0
+        idle = 0
+        cCap = 0
+        dCap = 0
+        eCap = 0
+        zCap = 0
+        lcCap = 0
+        ldCap = 0
+        idk = 0
+
+        # idleATeCap = 0
+
         if hasGC
-            println("all unique: $(length(u))")
-            println("capacity C: $(count(x->x==-C,u))")
-            println("capacity D: $(count(x->x==D,u))")
-            println("capacity E: $(count(x->x==E,y[:,E,:,:,:])) THIS MIGHT BE WRONG")
-            println("capacity 0: $(count(x->x==0,y[:,2,:,:,:])) THIS MIGHT BE WRONG")
-            println("choose idle: $(count(x->x==0,u))")
-            println("choose <C: $(count(x->-C<x<0,u[:,1:E-1,:,:,:])) THIS MIGHT BE WRONG")
-            println("choose <D: $(count(x->0<x<D,u[:,3:end,:,:,:])) THIS MIGHT BE WRONG")
+            for t in 1:case.T
+                println("scanning t=$t")
+                for e in 0:case.bess.storageCapacityMWh
+                    for uIdx in 1:1001
+                        for i in 1:case.PBANDS
+                            V[t,e+1,uIdx,i] < 0 && continue
+                            for j in 1:case.PBANDS
+                                total += 1
+
+                                Uhere = u[t,e+1,uIdx,i,j]
+                                Yhere = y[t,e+1,uIdx,i,j]
+                                
+                                if Uhere == 0
+                                    idle += 1
+                                    # if Yhere == 0
+                                    #     idleATeCap += 1
+                                    # end
+                                elseif Uhere == -C
+                                    cCap += 1
+                                elseif Uhere == D
+                                    dCap += 1
+                                elseif Yhere == E
+                                    eCap += 1
+                                elseif Yhere == 0
+                                    zCap += 1
+                                elseif -C < Uhere < 0
+                                    lcCap += 1
+                                elseif 0 < Uhere < D
+                                    ldCap += 1
+                                else
+                                    print("this means something went wrong...")
+                                    idk += 1
+                                end
+                            end
+                        end
+                    end
+                end
+            end
         else
-            println("all unique: $(length(u))")
-            println("capacity C: $(count(x->x==-C,u))")
-            println("capacity D: $(count(x->x==D,u))")
-            println("capacity E: $(count(x->x==E,y[:,E,:,:])) THIS MIGHT BE WRONG")
-            println("capacity 0: $(count(x->x==0,y[:,2,:,:])) THIS MIGHT BE WRONG")
-            println("choose idle: $(count(x->x==0,u))")
-            println("choose <C: $(count(x->-C<x<0,u[:,1:E-1,:,:])) THIS MIGHT BE WRONG")
-            println("choose <D: $(count(x->0<x<D,u[:,3:end,:,:])) THIS MIGHT BE WRONG")
+            for t in 1:case.T
+                for e in 0:case.bess.storageCapacityMWh
+                    for i in 1:case.PBANDS
+                        for j in 1:case.PBANDS
+                            total += 1
+                            
+                            Uhere = u[t,e+1,i,j]
+                            Yhere = y[t,e+1,i,j]
+                            
+                            if Uhere == 0
+                                idle += 1
+                                # if Yhere == 0
+                                #     idleATeCap += 1
+                                # end
+                            elseif Uhere == -C
+                                cCap += 1
+                            elseif Uhere == D
+                                dCap += 1
+                            elseif Yhere == E
+                                eCap += 1
+                            elseif Yhere == 0
+                                zCap += 1
+                            elseif -C < Uhere < 0
+                                lcCap += 1
+                            elseif 0 < Uhere < D
+                                ldCap += 1
+                            else
+                                print("this means something went wrong...")
+                                idk += 1
+                            end
+                        end
+                    end
+                end
+            end
         end
 
-        #count(x->x==-Inf, V) <- the amount of wasted slots (infeasible and always skipped) #35%ish
-    end
+        @show(idle/total)
+        @show(cCap/total)
+        @show(dCap/total)
+        @show(eCap/total)
+        @show(zCap/total)
+        @show(lcCap/total)
+        @show(ldCap/total)
+    end 
+        
+
 end
 
 function historic_performance_noGC(case::BESTCase; y0=0, plim=500)

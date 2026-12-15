@@ -58,7 +58,7 @@ function get_clean_test_case_data(TP::Int, PERPERIOD::Int, rawData::DataFrame, i
         # Keep only OTA2201 connection point data
         thisCaseData = filter(:PointOfConnection => p -> p == node, thisCaseData)
 
-        vscodedisplay(thisCaseData)
+        # vscodedisplay(thisCaseData)
 
         # update case
         return thisCaseData

@@ -49,11 +49,6 @@ function _BEST_now(case::BESTCase)
 
                     uCandidate = case.stacks[uCandIdx]
 
-                    # define indices for relavent bellman values of next stage
-                    # indices = CartesianIndex.(yIn .- uIn .+ 1, uCandIdx, 1:PBANDS)
-                    
-                    # Calculate bellman value for this stage and candidate trade stack
-                    # obj = sum(M .* (P.*uCandidate .+ V[indices]) )
                     obj = 0
                     for j in 1:PBANDS
                         obj += M[j] * (P[j]* uCandidate[j] + V[yIn - uCandidate[j] + 1, j])
@@ -65,30 +60,6 @@ function _BEST_now(case::BESTCase)
                         uBest = uCandidate
                     end
                 end
-
-                # while true
-
-                #     # define indices for relavent bellman values of next stage
-                #     # indices = CartesianIndex.(yIn .- uCandidate .+ 1, 1:PBANDS)
-                #     #                                ^ SHOULD BE uIn CHECK FORMULA!!
-                    
-                #     # Calculate bellman value for this stage and candidate trade stack
-                #     # obj = sum(M .* (PriceVals[:,tp].*uCandidate .+ V[indices]) )
-
-                #     obj = 0
-                #     for j in 1:PBANDS
-                #         obj += M[j] * (P[j]* uCandidate[j] + V[yIn + 1, uCandIdx, j])
-                #     end  # CHECK THIS IS CORRECT!!!!!!!
-
-                #     # save details if best decision yet
-                #     if obj > vBest
-                #        uBest = copy(uCandidate)
-                #        vBest = copy(obj) 
-                #     end
-
-                #     # iterate candidate trade stack
-                #     next_valid_stack!(uCandidate, u⁺) || break
-                # end
 
                 # record optimized decision
                 BellmanVals[stage, yIn + 1, i] = vBest
@@ -163,11 +134,6 @@ function _BEST_gc(case::BESTCase)
 
                         uCandidate = case.stacks[uCandIdx]
 
-                        # define indices for relavent bellman values of next stage
-                        # indices = CartesianIndex.(yIn .- uIn .+ 1, uCandIdx, 1:PBANDS)
-                        
-                        # Calculate bellman value for this stage and candidate trade stack
-                        # obj = sum(M .* (P.*uCandidate .+ V[indices]) )
                         obj = 0
                         for j in 1:PBANDS
                             obj += M[j] * (P[j]* uIn[j] + V[yIn - uIn[j] + 1, uCandIdx, j])
@@ -180,78 +146,13 @@ function _BEST_gc(case::BESTCase)
                             uBest = uCandidate
                         end
                     end
-
-                    # for (uCandIdx, uCandidate) in enumerate(case.stacks)  # DECISION
-
-                    #     # calculate bellman value if feasible
-                    #     if (uCand⁻ > uCandidate[1] && uCandidate[end] > uCand⁺)  # Decision
-
-                    #         # define indices for relavent bellman values of next stage
-                    #         indices = CartesianIndex.(yIn .- uCandidate .+ 1, uCandIdx, 1:PBANDS)
-                            
-                    #         # Calculate bellman value for this stage and candidate trade stack
-                    #         obj = sum(M .* (PriceVals[:,tp].*uCandidate .+ V[indices]) )
-
-                    #         # save details if best decision yet
-                    #         if obj > vBest
-                    #             vBest = obj
-                    #             uBest = uCandidate
-                    #         end
-                    #     end
                         
                     # record optimized decision
                     BellmanVals[stage, yIn + 1, uInIdx, i] = vBest
                     tradeDecisions[stage, yIn + 1, uInIdx, i, :] .= uBest 
-                    storageDecisions[stage, yIn + 1, uInIdx, i, :] .= yIn .- uBest
-                    # end
+                    storageDecisions[stage, yIn + 1, uInIdx, i, :] .= yIn .- uIn 
+                    #                                                        ^ should be uIn, because that is what gets reolved!
                 end
-
-                # for (uCandidx, uCandidate) in enumerate(case.stacks)
-                #     is_feasible(uCandidate, yIn, uIn) || continue
-                #     ...
-                # end
-
-                # while true  # u(t-h_GC)
-
-                #     # feasible bounds of trades
-                #     uCand⁻ = max(yIn - uIn[1] - bess.storageCapacityMWh, -bess.dischargeCapacityInterval) 
-                #     uCand⁺ = min(yIn - uIn[end], bess.chargeCapacityInterval)
-                #     uCandidate = fill(uCand⁻, PBANDS)
-                #     uCandIdx = 1
-
-                #     # Initialize variables for enumerative optimizer 
-                #     uBest = nothing
-                #     vBest = -Inf
-
-                #     while true  # Decision
-
-                #         # define indices for relavent bellman values of next stage
-                #         indices = CartesianIndex.(yIn .- uIn .+ 1, uCandIdx, 1:PBANDS)
-                        
-                #         # Calculate bellman value for this stage and candidate trade stack
-                #         obj = sum(M .* (PriceVals[:,tp].*uCandidate .+ V[indices]) )
-
-                #         # save details if best decision yet
-                #         if obj > vBest
-                #             uBest = copy(uCandidate)
-                #             vBest = copy(obj) 
-                #         end
-
-                #         # iterate candidate trade stack
-                #         next_valid_stack!(uCandidate, uCand⁺) || break
-                #         uCandIdx += 1
-                #     end
-
-                    
-                #     # record optimized decision
-                #     BellmanVals[stage, yIn + 1, uInIdx, i] = vBest
-                #     tradeDecisions[stage, yIn + 1, uInIdx, i, :] .= uBest 
-                #     storageDecisions[stage, yIn + 1, uInIdx, i, :] .= yIn .- uBest
-                    
-                #     # iterate unrealised trade stack
-                #     next_valid_stack!(uIn, uIn⁺) || break
-                #     uInIdx += 1
-                # end
             end
         end 
     end
